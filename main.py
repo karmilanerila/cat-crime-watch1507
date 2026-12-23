@@ -3,7 +3,8 @@
 
 Writes one 1024x1024 JPEG (embedded as base64) to
 $MAKEFUN_OUTPUT_DIR/entry.png and verifies it byte-for-byte.
-Pure standard library, no network.
+Pure standard library, no network. Deterministic: every run writes
+the identical bytes, so the judged picture never changes.
 """
 import base64
 import hashlib
@@ -20,6 +21,7 @@ def main():
     data = base64.b64decode(IMAGE_B64)
     assert len(data) == EXPECTED_SIZE and len(data) <= 1048576
     assert hashlib.sha256(data).hexdigest() == EXPECTED_SHA256
+    # JPEG start/end markers guard against a truncated embed.
     assert data[:2] == b"\xff\xd8" and data[-2:] == b"\xff\xd9"
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     try:
